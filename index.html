@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pass2U Kart & Logo Hazırlayıcı</title>
+  <style>
+    :root {
+      --bg: #111318;
+      --card: #1a1d24;
+      --border: #2c313c;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 1.35rem;
+      margin: 0 0 16px;
+      text-align: center;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .panel h2 {
+      font-size: 1rem;
+      margin: 0 0 12px;
+      color: #e5e7eb;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .row:last-child { margin-bottom: 0; }
+    label {
+      font-size: 0.9rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    input[type="file"] {
+      width: 100%;
+      padding: 10px;
+      background: #12141a;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      cursor: pointer;
+    }
+    input[type="text"] {
+      background: #12141a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      width: 110px;
+      font-family: monospace;
+      font-size: 0.95rem;
+    }
+    input[type="color"] {
+      width: 40px;
+      height: 36px;
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+    input[type="range"] {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .hex-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #12141a;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      justify-content: space-between;
+    }
+    .hex-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .hex-code {
+      font-family: monospace;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary {
+      background: #2c313c;
+    }
+    button.secondary:hover { background: #3b4252; }
+    .preview-box {
+      background: #0d0f13;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    canvas {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+      display: block;
+      margin: 0 auto;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+    .hidden { display: none; }
+    .note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Pass2U Kart & Logo Hazırlayıcı</h1>
+
+    <!-- 1. KART AYARLARI -->
+    <div class="panel">
+      <h2>1. Kart Görseli (Strip - 1125×369)</h2>
+      <div class="row">
+        <input type="file" id="cardInput" accept="image/*" />
+      </div>
+      <div class="row">
+        <label>
+          <input type="checkbox" id="autoColor" checked />
+          Otomatik renk (1 ton açık)
+        </label>
+        <label id="lightenWrap">
+          Açma: <span id="lightenVal">18%</span>
+          <input type="range" id="lightenRange" min="0" max="45" value="18" />
+        </label>
+      </div>
+      <div class="row" id="manualColorRow">
+        <label>Özel Renk:</label>
+        <input type="color" id="colorPicker" value="#2C2533" />
+        <input type="text" id="hexInput" value="#2C2533" maxlength="7" />
+      </div>
+      <div class="hex-box">
+        <div class="hex-info">
+          <div class="swatch" id="swatch" style="background:#2C2533"></div>
+          <div>
+            <div style="font-size:0.75rem;color:var(--muted)">Pass2U Background Color</div>
+            <div class="hex-code" id="hexDisplay">#2C2533</div>
+          </div>
+        </div>
+        <button type="button" id="copyHexBtn">HEX Kopyala</button>
+      </div>
+    </div>
+
+    <!-- 2. LOGO AYARLARI -->
+    <div class="panel">
+      <h2>2. Banka Logosu (Sol Üst - 150px yükseklik)</h2>
+      <div class="row">
+        <input type="file" id="logoInput" accept="image/*" />
+      </div>
+      <div class="row">
+        <label>
+          <input type="checkbox" id="removeWhite" checked />
+          Beyaz arka planı temizle
+        </label>
+        <label>
+          <input type="checkbox" id="makeWhite" checked />
+          Logoyu tamamen beyaz yap
+        </label>
+      </div>
+      <div class="row">
+        <label>
+          Logo Ölçeği: <span id="scaleVal">60%</span>
+          <input type="range" id="scaleRange" min="30" max="100" value="60" />
+        </label>
+      </div>
+    </div>
+
+    <!-- 3. ÖNİZLEME VE İNDİRME -->
+    <div class="panel hidden" id="stripOutputPanel">
+      <h2>Orta Görsel (Strip)</h2>
+      <div class="preview-box">
+        <canvas id="stripCanvas" width="1125" height="369"></canvas>
+      </div>
+      <div class="actions">
+        <button type="button" id="downloadStripBtn">Strip İndir (.png)</button>
+      </div>
+    </div>
+
+    <div class="panel hidden" id="logoOutputPanel">
+      <h2>Sol Üst Logo</h2>
+      <div class="preview-box">
+        <canvas id="logoCanvas"></canvas>
+      </div>
+      <div class="actions">
+        <button type="button" id="downloadLogoBtn">Logo İndir (.png)</button>
+      </div>
+    </div>
+
+    <div class="note">Tüm işlemler cihazınızda yapılır; görseller hiçbir sunucuya gönderilmez.</div>
+  </div>
+
+  <script>
+    const cardInput = document.getElementById("cardInput");
+    const logoInput = document.getElementById("logoInput");
+    const autoColor = document.getElementById("autoColor");
+    const lightenRange = document.getElementById("lightenRange");
+    const lightenVal = document.getElementById("lightenVal");
+    const colorPicker = document.getElementById("colorPicker");
+    const hexInput = document.getElementById("hexInput");
+    const swatch = document.getElementById("swatch");
+    const hexDisplay = document.getElementById("hexDisplay");
+    const copyHexBtn = document.getElementById("copyHexBtn");
+
+    const removeWhite = document.getElementById("removeWhite");
+    const makeWhite = document.getElementById("makeWhite");
+    const scaleRange = document.getElementById("scaleRange");
+    const scaleVal = document.getElementById("scaleVal");
+
+    const stripPanel = document.getElementById("stripOutputPanel");
+    const logoPanel = document.getElementById("logoOutputPanel");
+    const stripCanvas = document.getElementById("stripCanvas");
+    const logoCanvas = document.getElementById("logoCanvas");
+
+    let cardImg = null;
+    let logoImg = null;
+    let cardName = "kart";
+    let logoName = "logo";
+    let currentRgb = [44, 37, 51];
+
+    function rgbToHex(r, g, b) {
+      return "#" + [r, g, b].map(v => v.toString(16).padStart(2, "0")).join("").toUpperCase();
+    }
+
+    function hexToRgb(hex) {
+      const clean = hex.replace("#", "").trim();
+      if (!/^[0-9a-fA-F]{6}$/.test(clean)) return null;
+      return [
+        parseInt(clean.slice(0, 2), 16),
+        parseInt(clean.slice(2, 4), 16),
+        parseInt(clean.slice(4, 6), 16)
+      ];
+    }
+
+    function findDominantColor(img, lightenRatio) {
+      const temp = document.createElement("canvas");
+      temp.width = 50;
+      temp.height = 50;
+      const ctx = temp.getContext("2d");
+      ctx.drawImage(img, 0, 0, 50, 50);
+      const data = ctx.getImageData(0, 0, 50, 50).data;
+
+      const counts = new Map();
+      let maxCount = 0;
+      let dominant = [44, 37, 51];
+
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] < 128) continue;
+        // Benzer tonları gruplamak için hafif kuantizasyon
+        const r = data[i];
+        const g = data[i + 1];
+        const b = data[i + 2];
+        const key = `${r},${g},${b}`;
+        const c = (counts.get(key) || 0) + 1;
+        counts.set(key, c);
+        if (c > maxCount) {
+          maxCount = c;
+          dominant = [r, g, b];
+        }
+      }
+
+      return dominant.map(c => Math.round(c + (255 - c) * lightenRatio));
+    }
+
+    function updateColorUI(rgb) {
+      currentRgb = rgb;
+      const hex = rgbToHex(...rgb);
+      swatch.style.background = hex;
+      hexDisplay.textContent = hex;
+      colorPicker.value = hex;
+      hexInput.value = hex;
+    }
+
+    function renderStrip() {
+      if (!cardImg) return;
+      const W = 1125, H = 369, PAD = 24, RADIUS = 22;
+
+      if (autoColor.checked) {
+        const ratio = Number(lightenRange.value) / 100;
+        updateColorUI(findDominantColor(cardImg, ratio));
+      }
+
+      const ctx = stripCanvas.getContext("2d");
+      ctx.fillStyle = rgbToHex(...currentRgb);
+      ctx.fillRect(0, 0, W, H);
+
+      const targetH = H - PAD * 2;
+      const scale = targetH / cardImg.height;
+      const targetW = Math.round(cardImg.width * scale);
+      const x = Math.round((W - targetW) / 2);
+      const y = Math.round((H - targetH) / 2);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(x, y, targetW, targetH, RADIUS);
+      ctx.clip();
+      ctx.drawImage(cardImg, x, y, targetW, targetH);
+      ctx.restore();
+
+      stripPanel.classList.remove("hidden");
+    }
+
+    function renderLogo() {
+      if (!logoImg) return;
+      const MAX_W = 480, MAX_H = 150;
+      const scaleFactor = Number(scaleRange.value) / 100;
+
+      // 1. Ham logoyu geçici tuvale çiz
+      const work = document.createElement("canvas");
+      work.width = logoImg.width;
+      work.height = logoImg.height;
+      const wCtx = work.getContext("2d");
+      wCtx.drawImage(logoImg, 0, 0);
+
+      const imgData = wCtx.getImageData(0, 0, work.width, work.height);
+      const d = imgData.data;
+
+      // 2. Beyaz arka plan temizleme + Bounding Box bulma
+      let minX = work.width, minY = work.height, maxX = -1, maxY = -1;
+      for (let y = 0; y < work.height; y++) {
+        for (let x = 0; x < work.width; x++) {
+          const i = (y * work.width + x) * 4;
+          if (removeWhite.checked && d[i] >= 235 && d[i + 1] >= 235 && d[i + 2] >= 235) {
+            d[i + 3] = 0;
+          }
+          if (d[i + 3] > 0) {
+            if (makeWhite.checked) {
+              d[i] = 255; d[i + 1] = 255; d[i + 2] = 255;
+            }
+            if (x < minX) minX = x;
+            if (y < minY) minY = y;
+            if (x > maxX) maxX = x;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      wCtx.putImageData(imgData, 0, 0);
+
+      if (maxX < minX || maxY < minY) return;
+
+      const cropW = maxX - minX + 1;
+      const cropH = maxY - minY + 1;
+
+      // 3. %60 (veya seçili ölçek) sınırlarına sığdır
+      const limitW = MAX_W * scaleFactor;
+      const limitH = MAX_H * scaleFactor;
+      const ratio = Math.min(limitW / cropW, limitH / cropH, 1);
+      const finalW = Math.max(1, Math.round(cropW * ratio));
+      const finalH = Math.max(1, Math.round(cropH * ratio));
+
+      // 4. 150px yükseklikte dikey ortala ve arka planı HEX rengiyle doldur
+      logoCanvas.width = finalW;
+      logoCanvas.height = MAX_H;
+      const lCtx = logoCanvas.getContext("2d");
+      lCtx.fillStyle = rgbToHex(...currentRgb);
+      lCtx.fillRect(0, 0, finalW, MAX_H);
+
+      const offsetY = Math.round((MAX_H - finalH) / 2);
+      lCtx.drawImage(work, minX, minY, cropW, cropH, 0, offsetY, finalW, finalH);
+
+      logoPanel.classList.remove("hidden");
+    }
+
+    function renderAll() {
+      renderStrip();
+      renderLogo();
+    }
+
+    function loadImage(file, cb) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => cb(img);
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    cardInput.addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      cardName = file.name.replace(/\.[^.]+$/, "");
+      loadImage(file, img => {
+        cardImg = img;
+        renderAll();
+      });
+    });
+
+    logoInput.addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      logoName = file.name.replace(/\.[^.]+$/, "");
+      loadImage(file, img => {
+        logoImg = img;
+        renderLogo();
+      });
+    });
+
+    autoColor.addEventListener("change", renderAll);
+    lightenRange.addEventListener("input", () => {
+      lightenVal.textContent = lightenRange.value + "%";
+      autoColor.checked = true;
+      renderAll();
+    });
+
+    colorPicker.addEventListener("input", () => {
+      autoColor.checked = false;
+      const rgb = hexToRgb(colorPicker.value);
+      if (rgb) {
+        updateColorUI(rgb);
+        renderAll();
+      }
+    });
+
+    hexInput.addEventListener("input", () => {
+      const rgb = hexToRgb(hexInput.value);
+      if (rgb) {
+        autoColor.checked = false;
+        updateColorUI(rgb);
+        renderAll();
+      }
+    });
+
+    removeWhite.addEventListener("change", renderLogo);
+    makeWhite.addEventListener("change", renderLogo);
+    scaleRange.addEventListener("input", () => {
+      scaleVal.textContent = scaleRange.value + "%";
+      renderLogo();
+    });
+
+    copyHexBtn.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(hexDisplay.textContent);
+      const old = copyHexBtn.textContent;
+      copyHexBtn.textContent = "Kopyalandı!";
+      setTimeout(() => copyHexBtn.textContent = old, 1200);
+    });
+
+    function downloadCanvas(canvas, filename) {
+      const link = document.createElement("a");
+      link.download = filename;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    document.getElementById("downloadStripBtn").addEventListener("click", () => {
+      downloadCanvas(stripCanvas, `${cardName}_strip.png`);
+    });
+
+    document.getElementById("downloadLogoBtn").addEventListener("click", () => {
+      downloadCanvas(logoCanvas, `${logoName}_logo.png`);
+    });
+  </script>
+</body>
+</html>
